@@ -1,0 +1,70 @@
+OS Assignment 2 - Basic Forks and C Style Development
+=====================================================
+
+Exercise 1: Using fork() in C
+-----------------------------
+The program calls fork() to make a copy of itself. After fork() there are two
+processes running the same code: the parent (the original) and the child (the copy).
+fork() returns 0 inside the child and returns the child's PID inside the parent.
+So the child prints "This is the child process" and the parent prints
+"This is the parent process", and each one prints its own PID using getpid().
+The child PID is usually the parent PID + 1. The order of the two lines is not
+fixed, because the operating system decides which process runs first.
+
+Exercise 2: Starting Processes in the Background
+------------------------------------------------
+"sleep 300 &" runs the sleep command in the background, so the terminal stays
+free and we can type other commands. The output [1] 9978 means job number 1
+with PID 9978. The "jobs" command shows the background jobs and their state
+(Running).
+
+Exercise 3: Stopping Processes
+------------------------------
+"ps aux | grep sleep" lists the running processes and shows only the lines that
+have the word sleep, so we can find the PID. "kill <PID>" sends a signal to end
+the process. After that, "ps aux | grep sleep" shows that the sleep 300 process
+is gone and the terminal prints "Terminated". The line with "grep" is the grep
+command itself, not our process.
+
+Exercise 4: Pausing and Resuming a Process
+------------------------------------------
+"kill -STOP <PID>" pauses the process without ending it. In ps the state (STAT)
+becomes T, which means stopped. "kill -CONT <PID>" continues the process, and
+the state goes back to S, which means it is running (sleeping and waiting).
+
+Exercise 5: Role of the Linker
+------------------------------
+file1.c has the function hello() and file2.c only declares it and calls it in
+main(). When we compile both files together, the linker connects the call in
+file2.c with the function in file1.c, and the program prints "Hello from file1!".
+When I renamed the function in file1.c to hello2 and compiled again, I got the
+error "undefined reference to hello" from ld (the linker), because it could not
+find a function called hello in any file.
+
+Exercise 6: Role of the Loader
+------------------------------
+The program prints a simple message. "ldd simple_program" shows the shared
+libraries that are loaded when the program runs:
+- linux-vdso.so.1: a small library added by the kernel to make some system calls faster.
+- libc.so.6: the C standard library, it has printf.
+- ld-linux-x86-64.so.2: the dynamic loader, it loads the libraries into memory.
+
+Question 1: What is the job of the Linker?
+------------------------------------------
+After the compiler turns each .c file into an object file, the linker puts these
+files together to make one program that can run. If a function is used in one
+file but written in another file, the linker finds it and connects them. It also
+adds the libraries the program needs, like the C library.
+
+Question 2: What is the job of the Loader?
+------------------------------------------
+The loader works when we run the program. It takes the program file from the
+disk and puts it in memory, then loads the libraries the program needs, and then
+starts running the program.
+
+Makefile
+--------
+The Makefile compiles all the programs with one command:
+- make       : compiles process_creation, output_program and simple_program
+- make run   : runs all the programs
+- make clean : deletes the compiled programs
